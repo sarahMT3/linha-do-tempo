@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jornada estelar</title>
+<style>
+  :root{color-scheme:light dark;--txt:#2f2b33;--borda:#d8d3dc;--caixa:transparent;--sel:#eadcf3;--suave:#6d6672;--ouro:#a56b00}
+  @media(prefers-color-scheme:dark){:root{--txt:#fff;--borda:#46414c;--sel:#3c2d45;--suave:#b8aec0;--ouro:#ffe3a3}}
+  *{box-sizing:border-box}
+  body{margin:0;padding:12px;background:transparent;color:var(--txt);font:15px Georgia,serif;text-align:center}
+  h2{font-size:21px;margin:8px 0 4px}
+  article{border:1px solid var(--borda);border-radius:14px;padding:14px;margin:12px 0;background:transparent}
+  article.completa{border-color:#e0b070;box-shadow:0 0 14px #e0b07055}
+  h3{margin:0;font-size:17px}
+  .estrelas{font-size:clamp(18px,5vw,30px);letter-spacing:3px;color:#4d4658;margin:8px 0}
+  .estrelas b{color:var(--ouro);text-shadow:0 0 8px #ffd27a;font-weight:400}
+  .barra{height:10px;background:var(--borda);border-radius:5px;overflow:hidden}
+  .barra div{height:100%;background:linear-gradient(90deg,#8c6aa8,#e6b8ff);transition:width .6s}
+  @media(prefers-reduced-motion:reduce){.barra div{transition:none}}
+  small{display:block;color:var(--suave);margin-top:8px}
+</style>
+</head>
+<body>
+<h2>☾ Jornada estelar</h2>
+<div id="total"></div>
+<div id="lista"></div>
+<small>Marque ✓ em um tema com a palavra da trilha, por exemplo “Árabe: letras” ou “V6: FreeRTOS”.</small>
+<script>
+// nome, ícone, temas para completar, palavras que contam
+const TRILHAS=[
+  ['Embarcados e Percepção (V6)','🛰️',300,['embarc','c++','linguagem c','freertos','stm32','opencv','yolo','tflite','misra','leetcode','v6']],
+  ['Francês DELF B2','🗼',156,['francês','frances','delf']],
+  ['TOEFL e Inglês Técnico','🌎',196,['toefl','inglês','ingles']],
+  ['Árabe','🌙',144,['árabe','arabe']],
+  ['Espanhol','💃',100,['espanhol']],
+  ['Animação','🎬',100,['animação','animacao','blender']]
+];
+const PATENTES=['Poeira estelar','Aprendiz','Exploradora','Navegadora','Comandante','Lenda'];
+function feitos(){
+  const todos=[];
+  try{
+    for(const chave of Object.keys(localStorage).filter(c=>c==='semanas-v1'||c.startsWith('semanas-v1:'))){
+      const pagina=chave.split(':')[1]||'';
+      const d=JSON.parse(localStorage.getItem(chave))||{};
+      for(const [k,v] of Object.entries(d)){
+        if(!/^c?\d{4}-/.test(k))continue;
+        for(const t of [].concat(v))if(t&&t.ok&&t.txt)todos.push((pagina+' '+t.txt).toLowerCase());
+      }
+    }
+  }catch(e){}
+  return todos;
+}
+function desenhar(){
+  const temas=feitos(); let xp=0;
+  document.getElementById('lista').replaceChildren(...TRILHAS.map(([nome,icone,meta,palavras])=>{
+    const n=temas.filter(t=>palavras.some(p=>t.includes(p))).length;
+    const pct=Math.min(100,Math.round(n/meta*100)), acesas=Math.floor(pct/10);
+    xp+=n*10;
+    const card=document.createElement('article');
+    if(pct===100)card.className='completa';
+    card.innerHTML=`<h3>${icone} ${nome}</h3>
+      <div class="estrelas" role="img" aria-label="${acesas} de 10 estrelas"><b>${'★'.repeat(acesas)}</b>${'☆'.repeat(10-acesas)}</div>
+      <div class="barra"><div style="width:${pct}%"></div></div>
+      <small>${PATENTES[Math.floor(pct/20)]} · ${n} de ${meta} temas · ${pct}%</small>`;
+    return card;
+  }));
+  document.getElementById('total').textContent=`Nível ${Math.floor(xp/100)+1} · ${xp} XP · faltam ${100-xp%100} XP para subir`;
+}
+desenhar();
+addEventListener('storage',desenhar);
+addEventListener('focus',desenhar);
+</script>
+</body>
+</html>
